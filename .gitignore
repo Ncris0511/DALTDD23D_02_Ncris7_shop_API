@@ -1,0 +1,14 @@
+#Chặn file thư viện 
+node_modules/
+#Chặn file bảo mật
+.env
+#chặn file rác của hệ điều hành
+#macOS
+.DS_Store
+#Windows
+thumbs.db
+#Chặn các file log lỗi
+npm-debug.log
+yart-error.log
+logs/
+*.log
