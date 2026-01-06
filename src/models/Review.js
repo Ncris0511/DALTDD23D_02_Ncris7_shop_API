@@ -15,17 +15,13 @@ module.exports = (sequelize, DataTypes) => {
           key: "user_id",
         },
       },
-      product_id: {
+      order_id: { // Chỉ giữ lại 1 cái này thôi
         type: DataTypes.INTEGER,
         allowNull: false,
         references: {
-          model: "Products",
-          key: "product_id",
+          model: "Orders",
+          key: "order_id",
         },
-      },
-      order_id: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
       },
       rating: {
         type: DataTypes.INTEGER,

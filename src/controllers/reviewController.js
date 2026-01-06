@@ -1,90 +1,88 @@
 const db = require("../config/db.js");
 const Review = db.Review;
 const Order = db.Order;
-const OrderItem = db.OrderItem;
 const User = db.User;
 
-//Viết đánh giá (Mục 28: Chỉ cho phép khi đơn đã hoàn thành)
+// ==================================================
+// 1. VIẾT ĐÁNH GIÁ CHO ĐƠN HÀNG
+// ==================================================
 exports.addReview = async (req, res) => {
   try {
     const user_id = req.user.user_id;
-    const { product_id, order_id, rating, comment } = req.body;
+    // Bây giờ chỉ nhận order_id, không cần product_id nữa
+    const { order_id, rating, comment } = req.body;
 
-    //Kiểm tra đơn hàng có tồn tại và đúng là của người này không
+    // 1. Kiểm tra đơn hàng có tồn tại và đúng chủ không
     const order = await Order.findOne({
       where: { order_id, user_id },
     });
 
     if (!order) {
-      return res
-        .status(404)
-        .json({ message: "Không tìm thấy đơn hàng của bạn!" });
+      return res.status(404).json({ message: "Không tìm thấy đơn hàng của bạn!" });
     }
 
-    //Kiểm tra trạng thái đơn (Phải là 'delivered' mới được đánh giá)
+    // 2. Kiểm tra trạng thái (Phải giao xong mới được đánh giá)
     if (order.status !== "delivered" && order.status !== "completed") {
-      return res
-        .status(400)
-        .json({ message: "Bạn chỉ được đánh giá khi đã nhận được hàng!" });
+      return res.status(400).json({ message: "Đơn hàng phải hoàn thành mới được đánh giá!" });
     }
 
-    //Kiểm tra xem trong đơn hàng đó có sản phẩm này không
-    const isProductInOrder = await OrderItem.findOne({
-      where: { order_id, product_id },
-    });
-
-    if (!isProductInOrder) {
-      return res
-        .status(400)
-        .json({ message: "Sản phẩm này không có trong đơn hàng của bạn!" });
-    }
-
-    //Kiểm tra xem đã đánh giá chưa (Tránh spam)
+    // 3. Kiểm tra xem đơn này đã được đánh giá chưa (Tránh spam)
     const existingReview = await Review.findOne({
-      where: { order_id, product_id },
+      where: { order_id }, // Tìm theo order_id là đủ vì database đã set UNIQUE
     });
 
     if (existingReview) {
-      return res
-        .status(400)
-        .json({ message: "Bạn đã đánh giá sản phẩm này rồi!" });
+      return res.status(400).json({ message: "Bạn đã đánh giá đơn hàng này rồi!" });
     }
 
-    //Tạo đánh giá
+    // 4. Tạo đánh giá
     const newReview = await Review.create({
       user_id,
-      product_id,
       order_id,
       rating,
       comment,
     });
 
-    res
-      .status(201)
-      .json({ message: "Cảm ơn bạn đã đánh giá!", review: newReview });
+    res.status(201).json({ message: "Cảm ơn bạn đã đánh giá dịch vụ!", review: newReview });
+
   } catch (error) {
+    console.error(error);
     res.status(500).json({ message: "Lỗi server", error: error.message });
   }
 };
 
-//Xem đánh giá của 1 sản phẩm (Mục 12)
-exports.getProductReviews = async (req, res) => {
+// ==================================================
+// 2. XEM ĐÁNH GIÁ CỦA 1 ĐƠN HÀNG (Để hiển thị lại)
+// ==================================================
+exports.getReviewByOrder = async (req, res) => {
   try {
-    const { product_id } = req.params;
+    const { order_id } = req.params;
+    const user_id = req.user.user_id;
 
-    const reviews = await Review.findAll({
-      where: { product_id },
+    // Tìm review dựa trên order_id
+    const review = await Review.findOne({
+      where: { order_id },
       include: [
         {
-          model: User,
-          as: "user",
-          attributes: ["full_name", "avatar_url"], // Lấy tên và ảnh người review
-        },
-      ],
-      order: [["created_at", "DESC"]], // Review mới nhất lên đầu
+            model: User,
+            as: "user",
+            attributes: ["full_name", "avatar_url"]
+        }
+      ]
     });
 
-    res.status(200).json({ reviews });
+    if (!review) {
+      return res.status(404).json({ message: "Đơn hàng này chưa có đánh giá." });
+    }
+
+    // Bảo mật: Nếu không phải Admin và không phải chủ review thì không cho xem
+    // (Tùy logic bạn, nếu muốn public thì bỏ dòng check này)
+    if (req.user.role !== 'admin' && review.user_id !== user_id) {
+         return res.status(403).json({ message: "Bạn không có quyền xem đánh giá này" });
+    }
+
+    res.status(200).json({ review });
+
   } catch (error) {
     res.status(500).json({ message: "Lỗi server", error: error.message });
   }

@@ -10,10 +10,6 @@ const authController = require('../controllers/authController.js');
 router.post('/register',authController.register);
 //Đăng nhập tài khoản thường(POST /api/auth/login)
 router.post('/login',authController.login);
-//Đăng nhập bằng gg (POST/api/auth/google)
-router.post('/google',authController.loginGoogle);
-//Đăng nhập bằng fb(POST/api/auth/facebook)
-router.post('/facebook',authController.loginFacebook);
 //get profile
 router.get('/profile',verifyIdToken,authController.getProfile);
 //logout

@@ -1,61 +1,72 @@
-module.exports = (sequelize,DataTypes)=>{
-    const Order = sequelize.define('Order',{
-        order_id :{
-            type:DataTypes.INTEGER,
-            primaryKey:true,
-            autoIncrement:true
+module.exports = (sequelize, DataTypes) => {
+    const Order = sequelize.define('Order', {
+        order_id: {
+            type: DataTypes.INTEGER,
+            primaryKey: true,
+            autoIncrement: true
         },
-        user_id:{
-            type:DataTypes.INTEGER,
-            references:{
-                model:'Users',
-                key:'user_id',
+        user_id: {
+            type: DataTypes.INTEGER,
+            references: {
+                model: 'Users',
+                key: 'user_id',
             }
         },
-        order_date:{
-            type:DataTypes.DATE,
-            defaultValue:DataTypes.NOW
+        // Mới thêm voucher_id
+        voucher_id: {
+            type: DataTypes.INTEGER,
+            allowNull: true,
+            references: {
+                model: 'Vouchers',
+                key: 'voucher_id'
+            }
         },
-        status:{
-            type:DataTypes.STRING(20),
-            defaultValue:'pending'
+        order_date: {
+            type: DataTypes.DATE,
+            defaultValue: DataTypes.NOW
         },
-        payment_method:{
-            type:DataTypes.STRING(50),
+        status: {
+            type: DataTypes.STRING(20),
+            defaultValue: 'pending'
         },
-        payment_status:{
-            type:DataTypes.STRING(20),
-            defaultValue:'unpaid'
+        // Thêm payment_method
+        payment_method: {
+            type: DataTypes.STRING(50),
         },
-        payment_transaction_id:{
-            type:DataTypes.STRING(100),
+        payment_status: {
+            type: DataTypes.STRING(20),
+            defaultValue: 'unpaid'
         },
-        shipping_address:{
-            type:DataTypes.TEXT
+        payment_date: {
+            type: DataTypes.DATE,
         },
-        total_amount:{
-            type:DataTypes.DECIMAL(18,2)
+        // Đã XÓA payment_transaction_id
+        shipping_address: {
+            type: DataTypes.TEXT
         },
-        shipping_fee:{
-            type:DataTypes.DECIMAL(18,2),
-            allowNull:false
+        total_amount: {
+            type: DataTypes.DECIMAL(18, 2)
         },
-        voucher_code:{
-            type:DataTypes.STRING(50)
+        shipping_fee: {
+            type: DataTypes.DECIMAL(18, 2),
+            allowNull: false
         },
-        discount_amount:{
-            type:DataTypes.DECIMAL(18,2),
-            defaultValue:0
+        voucher_code: {
+            type: DataTypes.STRING(50)
         },
-        final_amount:{
-            type:DataTypes.DECIMAL(18,2), 
+        discount_amount: {
+            type: DataTypes.DECIMAL(18, 2),
+            defaultValue: 0
         },
-        note:{
-            type:DataTypes.TEXT
+        final_amount: {
+            type: DataTypes.DECIMAL(18, 2),
+        },
+        note: {
+            type: DataTypes.TEXT
         }
-    },{
-        tableName:'Orders',
-        timestamps:false,
+    }, {
+        tableName: 'Orders',
+        timestamps: false,
     });
     return Order;
 }

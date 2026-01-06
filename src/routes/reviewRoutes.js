@@ -3,10 +3,8 @@ const router = express.Router();
 const reviewController = require("../controllers/reviewController.js");
 const { verifyIdToken } = require('../middlewares/authMiddleware.js');
 
-//Viết đánh giá (Cần đăng nhập)
-router.post("/", verifyIdToken, reviewController.addReview);
+router.post('/',verifyIdToken, reviewController.addReview);
 
-//Xem đánh giá của 1 sản phẩm (Ai xem cũng được, không cần Token)
-router.get("/:product_id", reviewController.getProductReviews);
+router.get('/order/:order_id', verifyIdToken, reviewController.getReviewByOrder);
 
 module.exports = router;
