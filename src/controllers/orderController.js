@@ -46,42 +46,30 @@ exports.createOrder = async (req, res) => {
         total_amount += Number(price) * item.quantity;
     }
 
-    // --- BƯỚC 3: CHECK VOUCHER ---
+    // --- BƯỚC 3: CHECK VOUCHER (LOGIC MỚI: CHỈ TIỀN MẶT) ---
     let voucher_id = null;
     let discount_amount = 0;
 
     if (voucher_code) {
         const voucher = await Voucher.findOne({ where: { code: voucher_code } });
         
-        if (!voucher) {
-            return res.status(400).json({ message: "Mã giảm giá không tồn tại!" });
-        }
-
+        // ... (Giữ nguyên các đoạn check hạn sử dụng, số lượng, min_order như cũ) ...
+        
+        if (!voucher) return res.status(400).json({ message: "Mã giảm giá không tồn tại!" });
         const now = new Date();
-        // Check hạn sử dụng
-        if (now < new Date(voucher.start_date)) {
-            return res.status(400).json({ message: "Mã giảm giá chưa đến đợt sử dụng!" });
-        }
-        if (now > new Date(voucher.end_date)) {
-            return res.status(400).json({ message: "Mã giảm giá đã hết hạn!" });
-        }
-        // Check lượt dùng
-        if (voucher.usage_limit <= 0) {
-            return res.status(400).json({ message: "Mã giảm giá đã hết lượt dùng!" });
-        }
-        // Check giá trị tối thiểu
-        if (total_amount < Number(voucher.min_order_value)) {
-            return res.status(400).json({ message: `Đơn hàng phải tối thiểu ${Number(voucher.min_order_value).toLocaleString()}đ để dùng mã này!` });
+        if (voucher.start_date && now < new Date(voucher.start_date)) return res.status(400).json({ message: "Mã chưa có hiệu lực!" });
+        if (voucher.end_date && now > new Date(voucher.end_date)) return res.status(400).json({ message: "Mã đã hết hạn!" });
+        if (voucher.usage_limit <= 0) return res.status(400).json({ message: "Mã đã hết lượt dùng!" });
+        if (total_amount < Number(voucher.min_order_value)) return res.status(400).json({ message: "Chưa đủ giá trị tối thiểu để dùng mã!" });
+
+        // TÍNH TOÁN: Lấy thẳng giá trị tiền mặt
+        discount_amount = Number(voucher.discount_value);
+
+        // Chặn không cho giảm quá tiền hàng
+        if (discount_amount > total_amount) {
+            discount_amount = total_amount;
         }
 
-        // Tính tiền giảm
-        if (voucher.discount_type === 'percent') {
-            discount_amount = total_amount * (Number(voucher.discount_value) / 100);
-        } else {
-            discount_amount = Number(voucher.discount_value);
-        }
-
-        if (discount_amount > total_amount) discount_amount = total_amount; // Không giảm quá tiền hàng
         voucher_id = voucher.voucher_id;
     }
 
