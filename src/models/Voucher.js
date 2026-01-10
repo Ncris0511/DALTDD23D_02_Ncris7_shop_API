@@ -10,7 +10,6 @@ module.exports = (sequelize, DataTypes) => {
             unique: true,
             allowNull: false
         },
-        // Đã XÓA discount_type
         discount_value: {
             type: DataTypes.DECIMAL(18, 2),
             allowNull: false,

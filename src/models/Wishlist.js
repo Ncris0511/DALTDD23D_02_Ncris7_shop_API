@@ -17,7 +17,7 @@ module.exports = (sequelize, DataTypes) => {
       },
       created_at: {
         type: DataTypes.DATE,
-        defaultValue: DataTypes.NOW,
+         defaultValue:sequelize.literal('GETDATE()')
       },
     },
     {

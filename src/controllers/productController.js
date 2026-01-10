@@ -3,8 +3,6 @@ const Category = db.Category;
 const Product = db.Product;
 const ProductVariant = db.ProductVariant;
 const { Op } = require("sequelize");
-//lấy danh sách sản phẩm
-// API hỗ trợ: /api/products?keyword=nike&min_price=1000000&max_price=5000000&category_id=1
 exports.getAllProducts = async (req, res) => {
   try {
     const { category_id, keyword, min_prcie, max_price } = req.query; //Lấy bộ lọc từ link
@@ -59,3 +57,28 @@ exports.getDetailProduct = async (req, res) => {
   }
 };
 
+exports.getRelatedProducts = async (req, res) => {
+  try {
+    const { id } = req.params; // ID sản phẩm đang xem
+    
+    // 1. Lấy thông tin sản phẩm hiện tại để biết category_id
+    const currentProduct = await Product.findByPk(id);
+    if (!currentProduct) {
+        return res.status(404).json({ message: "Sản phẩm không tồn tại" });
+    }
+
+    // 2. Tìm các sản phẩm khác cùng category_id, trừ sản phẩm hiện tại ra
+    const relatedProducts = await Product.findAll({
+      where: {
+        category_id: currentProduct.category_id,
+        product_id: { [Op.ne]: id } // Op.ne có nghĩa là "Not Equal" (Khác)
+      },
+      limit: 6, // Chỉ lấy 6 sản phẩm gợi ý
+      order: [["sold_count", "DESC"]], // Ưu tiên sản phẩm bán chạy
+    });
+
+    res.status(200).json({ products: relatedProducts });
+  } catch (error) {
+    res.status(500).json({ message: "Lỗi server", error: error.message });
+  }
+};

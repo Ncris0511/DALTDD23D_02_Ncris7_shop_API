@@ -8,7 +8,7 @@ exports.getMyAddress = async (req, res) => {
     const user_id = req.user.user_id;
     const addresses = await UserAddress.findAll({
       where: { user_id },
-      order: [["is_defautlt", "DESC"]], //Đưa địa chỉ mặc định lên đầu
+      order: [["is_default", "DESC"]], //Đưa địa chỉ mặc định lên đầu
     });
     res.status(200).json({ addresses });
   } catch (error) {
@@ -90,7 +90,7 @@ exports.deleteAddress = async (req, res) => {
   try {
     const { id } = req.params;
     const user_id = req.user.user_id;
-    await UserAddress.detroy({ where: { address_id: id, user_id: user_id } });
+    await UserAddress.destroy({ where: { address_id: id, user_id: user_id } });
     res.status(200).json({ message: "Xóa địa chỉ thành công" });
   } catch (error) {
     res.status(500).json({ message: "Lỗi Server", error: error.message });

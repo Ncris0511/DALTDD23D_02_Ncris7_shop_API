@@ -12,35 +12,30 @@ module.exports = (sequelize, DataTypes) => {
         email: {
             type: DataTypes.STRING(100),
             unique: true,
-            allowNull: false, // Bắt buộc có email
-            validate: {
-                isEmail: true
-            }
+            allowNull: false,
+            validate: { isEmail: true }
         },
         phone_number: {
             type: DataTypes.STRING(15),
             unique: true,
             allowNull: true,
-            validate: {
-                isNumeric: true,
-            }
+            validate: { isNumeric: true }
         },
         password_hash: {
             type: DataTypes.STRING(255),
-            allowNull: false // Bắt buộc có mật khẩu
+            allowNull: false
         },
         avatar_url: {
             type: DataTypes.TEXT,
             defaultValue: 'https://via.placeholder.com/150' 
         },
-        // Đã xóa auth_provider và social_id
         role: {
             type: DataTypes.STRING(10),
             defaultValue: 'customer',
         },
         created_at: {
             type: DataTypes.DATE,
-            defaultValue: DataTypes.NOW
+            defaultValue: sequelize.literal('GETDATE()') 
         },
     }, {
         tableName: 'Users',

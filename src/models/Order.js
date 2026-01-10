@@ -12,7 +12,6 @@ module.exports = (sequelize, DataTypes) => {
                 key: 'user_id',
             }
         },
-        // Mới thêm voucher_id
         voucher_id: {
             type: DataTypes.INTEGER,
             allowNull: true,
@@ -23,13 +22,12 @@ module.exports = (sequelize, DataTypes) => {
         },
         order_date: {
             type: DataTypes.DATE,
-            defaultValue: DataTypes.NOW
+             defaultValue:sequelize.literal('GETDATE()')
         },
         status: {
             type: DataTypes.STRING(20),
             defaultValue: 'pending'
         },
-        // Thêm payment_method
         payment_method: {
             type: DataTypes.STRING(50),
         },
@@ -40,7 +38,6 @@ module.exports = (sequelize, DataTypes) => {
         payment_date: {
             type: DataTypes.DATE,
         },
-        // Đã XÓA payment_transaction_id
         shipping_address: {
             type: DataTypes.TEXT
         },

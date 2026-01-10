@@ -15,13 +15,21 @@ module.exports = (sequelize, DataTypes) => {
           key: "user_id",
         },
       },
-      order_id: { // Chỉ giữ lại 1 cái này thôi
+      order_id: {
         type: DataTypes.INTEGER,
         allowNull: false,
         references: {
           model: "Orders",
           key: "order_id",
         },
+      },
+      product_id: {
+        type: DataTypes.INTEGER,
+        allowNull: true, 
+      },
+      variant_id: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
       },
       rating: {
         type: DataTypes.INTEGER,
@@ -36,7 +44,7 @@ module.exports = (sequelize, DataTypes) => {
       },
       created_at: {
         type: DataTypes.DATE,
-        defaultValue: DataTypes.NOW,
+        defaultValue: sequelize.literal("GETDATE()"),
       },
     },
     {

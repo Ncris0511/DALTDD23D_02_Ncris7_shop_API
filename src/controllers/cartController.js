@@ -9,15 +9,11 @@ exports.addToCart = async (req, res) => {
     const user_id = req.user.user_id;
     const { product_id, variant_id, quantity } = req.body;
 
-    // BƯỚC 1: Kiểm tra xem size/màu có tồn tại không
-    // (Lưu ý: findByPk chỉ truyền ID, không truyền object)
     const variant = await ProductVariant.findByPk(variant_id);
     if (!variant) {
       return res.status(404).json({ message: "Sản phẩm / Size không tồn tại!" });
     }
 
-    // BƯỚC 2: Kiểm tra xem sản phẩm đã có trong giỏ của User này chưa
-    // (Tìm trực tiếp theo user_id)
     let cartItem = await CartItem.findOne({
       where: { 
         user_id: user_id, 
@@ -27,13 +23,9 @@ exports.addToCart = async (req, res) => {
     });
 
     if (cartItem) {
-      // Nếu có rồi -> Cộng dồn số lượng
       cartItem.quantity = parseInt(cartItem.quantity) + parseInt(quantity);
       await cartItem.save();
     } else {
-      // Nếu chưa có -> Tạo mới
-      // LƯU Ý QUAN TRỌNG: Phải dùng CartItem (Model) viết hoa chữ cái đầu
-      // Code cũ bạn viết cartItem.create (viết thường) nên bị lỗi "is not a function"
       cartItem = await CartItem.create({
         user_id: user_id,
         product_id: product_id,
@@ -79,7 +71,6 @@ exports.getCart = async (req, res) => {
   }
 };
 
-// 3. Cập nhật số lượng (Code này giữ nguyên vì logic ok)
 exports.updateCartItem = async (req, res) => {
   try {
     const { id } = req.params; // ID của dòng trong bảng CartItem

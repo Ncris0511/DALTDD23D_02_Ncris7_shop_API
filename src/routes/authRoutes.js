@@ -14,4 +14,5 @@ router.post('/login',authController.login);
 router.get('/profile',verifyIdToken,authController.getProfile);
 //logout
 router.post('/logout',verifyIdToken,authController.logout);
+router.post("/reset-password-email", authController.resetPasswordViaEmail);
 module.exports = router;

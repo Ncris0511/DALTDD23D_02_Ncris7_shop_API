@@ -31,7 +31,10 @@ db.User = require("../models/User.js")(sequelize, DataTypes);
 db.UserAddress = require("../models/UserAddress.js")(sequelize, DataTypes);
 db.Category = require("../models/Category.js")(sequelize, DataTypes);
 db.Product = require("../models/Product.js")(sequelize, DataTypes);
-db.ProductVariant = require("../models/ProductVariant.js")(sequelize, DataTypes);
+db.ProductVariant = require("../models/ProductVariant.js")(
+  sequelize,
+  DataTypes
+);
 db.Banner = require("../models/Banner.js")(sequelize, DataTypes);
 db.Voucher = require("../models/Voucher.js")(sequelize, DataTypes);
 db.Order = require("../models/Order.js")(sequelize, DataTypes);
@@ -40,11 +43,6 @@ db.CartItem = require("../models/CartItem.js")(sequelize, DataTypes);
 db.Review = require("../models/Review.js")(sequelize, DataTypes);
 db.Wishlist = require("../models/Wishlist.js")(sequelize, DataTypes);
 
-// ==================================================
-// ĐỊNH NGHĨA MỐI QUAN HỆ (RELATIONSHIPS)
-// ==================================================
-
-// 1. Users - UserAddresses
 db.User.hasMany(db.UserAddress, {
   foreignKey: "user_id",
   as: "addresses",
@@ -54,7 +52,6 @@ db.UserAddress.belongsTo(db.User, {
   as: "user",
 });
 
-// 2. Categories - Products
 db.Category.hasMany(db.Product, {
   foreignKey: "category_id",
   as: "products",
@@ -63,7 +60,6 @@ db.Product.belongsTo(db.Category, {
   foreignKey: "category_id",
   as: "category",
 });
-// Đệ quy danh mục (Cha - Con)
 db.Category.hasMany(db.Category, {
   foreignKey: "parent_id",
   as: "children",
@@ -73,7 +69,6 @@ db.Category.belongsTo(db.Category, {
   as: "parent",
 });
 
-// 3. Products - ProductVariants
 db.Product.hasMany(db.ProductVariant, {
   foreignKey: "product_id",
   as: "variants",
@@ -83,7 +78,6 @@ db.ProductVariant.belongsTo(db.Product, {
   as: "product",
 });
 
-// 4. Order - User & Voucher [MỚI CẬP NHẬT]
 db.Order.belongsTo(db.User, {
   foreignKey: "user_id",
   as: "user",
@@ -92,7 +86,6 @@ db.User.hasMany(db.Order, {
   foreignKey: "user_id",
   as: "orders",
 });
-// Thêm quan hệ với Voucher
 db.Order.belongsTo(db.Voucher, {
   foreignKey: "voucher_id",
   as: "voucher",
@@ -102,7 +95,6 @@ db.Voucher.hasMany(db.Order, {
   as: "orders",
 });
 
-// 5. OrderItem [MỚI CẬP NHẬT]
 db.OrderItem.belongsTo(db.Order, {
   foreignKey: "order_id",
   as: "order",
@@ -112,15 +104,11 @@ db.Order.hasMany(db.OrderItem, {
   as: "items",
 });
 
-// QUAN TRỌNG: Đã xóa quan hệ OrderItem - Product vì trong bảng OrderItem không còn cột product_id
-// Chỉ giữ lại quan hệ với Variant
 db.OrderItem.belongsTo(db.ProductVariant, {
   foreignKey: "variant_id",
   as: "variant",
 });
-// (Không cần db.ProductVariant.hasMany OrderItem trừ khi cần thống kê ngược)
 
-// 6. CartItem (Giỏ hàng vẫn giữ nguyên vì logic thêm vào giỏ vẫn cần Product)
 db.CartItem.belongsTo(db.User, {
   foreignKey: "user_id",
   as: "user",
@@ -138,7 +126,6 @@ db.CartItem.belongsTo(db.ProductVariant, {
   as: "variant",
 });
 
-// 7. Review [MỚI CẬP NHẬT - Đánh giá theo Đơn hàng]
 db.Review.belongsTo(db.User, {
   foreignKey: "user_id",
   as: "user",
@@ -147,23 +134,24 @@ db.User.hasMany(db.Review, {
   foreignKey: "user_id",
   as: "reviews",
 });
+db.Review.belongsTo(db.ProductVariant, {
+  foreignKey: "variant_id",
+  as: "variant",
+});
 
-// Sửa: Review thuộc về Order (Không còn thuộc về Product nữa)
 db.Review.belongsTo(db.Order, {
   foreignKey: "order_id",
   as: "order",
 });
-db.Order.hasOne(db.Review, { // Dùng hasOne vì mỗi đơn chỉ có 1 review
+db.Order.hasOne(db.Review, {
   foreignKey: "order_id",
   as: "review",
 });
 
-// 8. Wishlist
 db.Wishlist.belongsTo(db.Product, { foreignKey: "product_id", as: "product" });
 db.Product.hasMany(db.Wishlist, { foreignKey: "product_id" });
 
 db.Wishlist.belongsTo(db.User, { foreignKey: "user_id", as: "user" });
 db.User.hasMany(db.Wishlist, { foreignKey: "user_id" });
 
-// Xuất tất cả ra ngoài
 module.exports = db;

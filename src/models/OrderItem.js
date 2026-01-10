@@ -11,9 +11,7 @@ module.exports = (sequelize, DataTypes) => {
                 model: 'Orders',
                 key: 'order_id'
             }
-        },
-        // Đã XÓA product_id theo yêu cầu
-        
+        },        
         variant_id: {
             type: DataTypes.INTEGER,
             references: {
